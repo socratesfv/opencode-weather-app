@@ -1,4 +1,4 @@
-import { color } from "./colors";
+import { color } from "../utils/colors";
 
 const FRAMES = ["|", "/", "-", "\\"];
 

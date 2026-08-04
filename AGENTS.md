@@ -3,7 +3,7 @@
 ## Runtime
 
 - **Bun**, not Node.js. Use `bun` commands (`bun run`, `bun install`).
-- Entry point: `index.ts`
+- Entry point: `src/index.ts`
 - ESM project (`"type": "module"` in package.json)
 - `chalk` is the only runtime dependency (colors).
 
@@ -11,7 +11,7 @@
 
 ```bash
 bun install        # install dependencies
-bun run index.ts   # run the app
+bun run start      # run the app
 bun run dev        # run the app with --watch
 bun run build      # compile to a standalone `weather` binary
 bun test           # run unit tests (Bun test runner)
@@ -27,19 +27,22 @@ bun run tsc        # typecheck (see below)
 
 ## Structure
 
-- `index.ts` — entry point, starts the menu loop
-- `src/menu.ts` — interactive menu (data-driven: add a `MenuItem` in `MENU_ITEMS`)
-- `src/api.ts` — Open-Meteo client: `searchCities`, `getWeather`, `getForecast`
-- `src/storage.ts` — persistent state, saved to `~/.config/weather-cli/data.json`
-- `src/colors.ts` — color helpers (cyan menú, amarillo temp, verde/rojo ok/error)
-- `src/spinner.ts` — loading indicator for async tasks
-- `src/types.ts` — shared types
+- `src/index.ts` — entry point, starts the menu loop
+- `src/actions/` — user actions (getWeather, addCity, removeCity, setDefaultCity, listCities, getForecast, toggleUnit)
+- `src/presentation/` — CLI interaction (menu, input, output, spinner)
+- `src/api/` — Open-Meteo integration (geocoding, weather)
+- `src/storage/` — local persistence (citiesStorage, settingsStorage, config)
+- `src/types/` — shared TypeScript types (City, Settings, Weather, MenuOption, AppState)
+- `src/utils/` — reusable helpers (colors, format, constants)
 - `tests/` — unit tests (`api.test.ts`, `storage.test.ts`)
 
 ## Storage
 
-State is saved to `~/.config/weather-cli/data.json`. Override with the
-`WEATHER_CLI_CONFIG_DIR` env var (also used by tests).
+Cities and settings are stored separately:
+- `~/.config/weather-cli/cities.json` — saved cities + default city
+- `~/.config/weather-cli/settings.json` — app settings (unit)
+
+Override the config directory with `WEATHER_CLI_CONFIG_DIR` env var (also used by tests).
 
 ## API
 

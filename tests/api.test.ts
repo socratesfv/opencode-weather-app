@@ -2,10 +2,10 @@ import { afterEach, describe, expect, mock, test } from "bun:test";
 import {
   getForecast,
   getWeather,
-  searchCities,
   weatherDescription,
-} from "../src/api";
-import type { City } from "../src/types";
+} from "../src/api/weather";
+import { searchCities } from "../src/api/geocoding";
+import type { City } from "../src/types/City";
 
 const originalFetch = globalThis.fetch;
 
