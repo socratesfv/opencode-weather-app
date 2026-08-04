@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { getConfigDir } from "../src/storage/config";
-import { loadCities, saveCities, loadDefaultCity, saveDefaultCity } from "../src/storage/citiesStorage";
-import { loadSettings, saveSettings } from "../src/storage/settingsStorage";
-import { setupTempDir, cleanupTempDir, lima, madrid } from "./helpers";
-import type { City } from "../src/types/City";
-import type { Settings } from "../src/types/Settings";
+import { getConfigDir } from "../../src/storage/config";
+import { loadCities, saveCities, loadDefaultCity, saveDefaultCity } from "../../src/storage/citiesStorage";
+import { loadSettings, saveSettings } from "../../src/storage/settingsStorage";
+import { setupTempDir, cleanupTempDir, lima, madrid } from "../helpers";
+import type { City } from "../../src/types/City";
+import type { Settings } from "../../src/types/Settings";
 
 beforeEach(() => {
   setupTempDir();

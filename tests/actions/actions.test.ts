@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { setupTempDir, cleanupTempDir, mockFetch, mockFetchStatus, restoreFetch, makeCity, makeState, fakeRl, lima, madrid } from "./helpers";
-import { handleAddCity } from "../src/actions/addCity";
-import { handleRemoveCity } from "../src/actions/removeCity";
-import { handleSetDefaultCity } from "../src/actions/setDefaultCity";
-import { handleToggleUnit } from "../src/actions/toggleUnit";
-import { handleListCities } from "../src/actions/listCities";
-import { handleShowDefaultWeather, handleShowAllWeather } from "../src/actions/getWeather";
-import { saveCities, saveDefaultCity } from "../src/storage/citiesStorage";
-import { saveSettings } from "../src/storage/settingsStorage";
-import type { AppState } from "../src/types/AppState";
+import { setupTempDir, cleanupTempDir, mockFetch, mockFetchStatus, restoreFetch, makeCity, makeState, fakeRl, lima, madrid } from "../helpers";
+import { handleAddCity } from "../../src/actions/addCity";
+import { handleRemoveCity } from "../../src/actions/removeCity";
+import { handleSetDefaultCity } from "../../src/actions/setDefaultCity";
+import { handleToggleUnit } from "../../src/actions/toggleUnit";
+import { handleListCities } from "../../src/actions/listCities";
+import { handleShowDefaultWeather, handleShowAllWeather } from "../../src/actions/getWeather";
+import { saveCities, saveDefaultCity } from "../../src/storage/citiesStorage";
+import { saveSettings } from "../../src/storage/settingsStorage";
+import type { AppState } from "../../src/types/AppState";
 
 let logs: string[];
 const originalLog = console.log;
@@ -153,7 +153,7 @@ describe("toggleUnit", () => {
     saveSettings({ unit: "celsius" });
     const ctx = makeCtx({ settings: { unit: "celsius" } });
     await handleToggleUnit(ctx);
-    const { loadSettings } = require("../src/storage/settingsStorage");
+    const { loadSettings } = require("../../src/storage/settingsStorage");
     expect(loadSettings().unit).toBe("fahrenheit");
   });
 });

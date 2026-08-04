@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { ask, pickCity } from "../src/presentation/input";
-import { fakeRl, lima, madrid, buenosAires } from "./helpers";
+import { ask, pickCity } from "../../src/presentation/input";
+import { fakeRl, lima, madrid, buenosAires } from "../helpers";
 
 let logs: string[];
 const originalLog = console.log;

@@ -3,9 +3,9 @@ import {
   getForecast,
   getWeather,
   weatherDescription,
-} from "../src/api/weather";
-import { searchCities, sameCity } from "../src/api/geocoding";
-import { mockFetch, mockFetchStatus, restoreFetch, lima, madrid } from "./helpers";
+} from "../../src/api/weather";
+import { searchCities, sameCity } from "../../src/api/geocoding";
+import { mockFetch, mockFetchStatus, restoreFetch, lima, madrid } from "../helpers";
 
 afterEach(() => {
   restoreFetch();

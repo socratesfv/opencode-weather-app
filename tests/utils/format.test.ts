@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { cityLabel, unitSymbol, formatWeatherLine, formatDate } from "../src/utils/format";
-import { makeCity } from "./helpers";
+import { cityLabel, unitSymbol, formatWeatherLine, formatDate } from "../../src/utils/format";
+import { makeCity } from "../helpers";
 
 describe("cityLabel", () => {
   test("incluye name, admin1 y country", () => {
