@@ -4,14 +4,16 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "build":"bun build --compile index.ts --outfile weather",
-    "start":"bun run index.ts",
-    "dev":"bun run index.ts --watch"
+    "build": "bun build --compile index.ts --outfile weather",
+    "start": "bun run index.ts",
+    "dev": "bun run index.ts --watch",
+    "test": "bun test"
   },
   "devDependencies": {
-    "@types/bun": "latest"
-  },
-  "peerDependencies": {
+    "@types/bun": "latest",
     "typescript": "^5"
+  },
+  "dependencies": {
+    "chalk": "^6.0.0"
   }
 }

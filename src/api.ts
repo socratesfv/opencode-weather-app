@@ -1,8 +1,9 @@
-import type { City } from "./types";
+import type { City, DailyForecast } from "./types";
 
 interface GeocodingResult {
   name: string;
   country: string;
+  admin1?: string;
   latitude: number;
   longitude: number;
 }
@@ -11,6 +12,12 @@ interface ForecastResult {
   current: {
     temperature_2m: number;
     weather_code: number;
+  };
+  daily?: {
+    time: string[];
+    temperature_2m_max: number[];
+    temperature_2m_min: number[];
+    weather_code: number[];
   };
 }
 
@@ -45,24 +52,37 @@ const WEATHER_DESCRIPTIONS: Record<number, string> = {
   99: "Tormenta con granizo intenso",
 };
 
-export async function getCoordinates(
-  cityName: string
-): Promise<City | null> {
-  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=es&format=json`;
+export function weatherDescription(code: number): string {
+  return WEATHER_DESCRIPTIONS[code] ?? `Código ${code}`;
+}
+
+export async function searchCities(query: string, count = 5): Promise<City[]> {
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=${count}&language=es&format=json`;
   const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Geocoding falló con status ${res.status}`);
+  }
   const data = (await res.json()) as { results?: GeocodingResult[] };
 
-  if (!data.results || data.results.length === 0) {
-    return null;
+  if (!data.results) {
+    return [];
   }
 
-  const r = data.results[0];
-  return {
+  return data.results.map((r) => ({
     name: r.name,
     country: r.country,
+    admin1: r.admin1,
     latitude: r.latitude,
     longitude: r.longitude,
-  };
+  }));
+}
+
+export function cityLabel(city: City): string {
+  return city.admin1 ? `${city.name}, ${city.admin1}, ${city.country}` : `${city.name}, ${city.country}`;
+}
+
+export function sameCity(a: City, b: City): boolean {
+  return a.name === b.name && a.latitude === b.latitude && a.longitude === b.longitude;
 }
 
 export interface WeatherData {
@@ -78,15 +98,43 @@ export async function getWeather(
   const tempUnit = unit === "fahrenheit" ? "fahrenheit" : "celsius";
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&current=temperature_2m,weather_code&temperature_unit=${tempUnit}`;
   const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Forecast falló con status ${res.status}`);
+  }
   const data = (await res.json()) as ForecastResult;
 
-  const code = data.current.weather_code;
-  const condition = WEATHER_DESCRIPTIONS[code] ?? `Código ${code}`;
   const symbol = unit === "fahrenheit" ? "°F" : "°C";
 
   return {
     temperature: data.current.temperature_2m,
-    condition,
+    condition: weatherDescription(data.current.weather_code),
     unit: symbol,
   };
+}
+
+export async function getForecast(
+  city: City,
+  unit: "celsius" | "fahrenheit" = "celsius",
+  days = 7
+): Promise<DailyForecast[]> {
+  const tempUnit = unit === "fahrenheit" ? "fahrenheit" : "celsius";
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=${days}&temperature_unit=${tempUnit}`;
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Forecast falló con status ${res.status}`);
+  }
+  const data = (await res.json()) as ForecastResult;
+
+  if (!data.daily) {
+    return [];
+  }
+
+  const { time, temperature_2m_max: max, temperature_2m_min: min, weather_code: codes } = data.daily;
+
+  return time.map((date, i) => ({
+    date,
+    tempMax: max[i]!,
+    tempMin: min[i]!,
+    condition: weatherDescription(codes[i]!),
+  }));
 }
