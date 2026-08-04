@@ -1,1 +1,3 @@
-console.log("Hello via Bun!");
+import { showMenuLoop } from "./src/menu";
+
+showMenuLoop();
