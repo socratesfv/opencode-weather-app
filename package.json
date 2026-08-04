@@ -4,11 +4,14 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "build": "bun build --compile src/index.ts --outfile weather",
+    "build": "bun run check && bun build --compile src/index.ts --outfile weather",
     "start": "bun run src/index.ts",
     "dev": "bun run src/index.ts --watch",
     "test": "bun test",
-    "tsc": "bunx tsc --noEmit"
+    "test:coverage": "bun test --coverage",
+    "test:watch": "bun test --watch",
+    "tsc": "bunx tsc --noEmit",
+    "check": "bun run tsc && bun test"
   },
   "devDependencies": {
     "@types/bun": "latest",

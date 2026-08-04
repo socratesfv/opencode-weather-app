@@ -1,36 +1,14 @@
-import { afterEach, describe, expect, mock, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import {
   getForecast,
   getWeather,
   weatherDescription,
 } from "../src/api/weather";
-import { searchCities } from "../src/api/geocoding";
-import type { City } from "../src/types/City";
-
-const originalFetch = globalThis.fetch;
-
-const lima: City = {
-  name: "Lima",
-  country: "Perú",
-  admin1: "Lima",
-  latitude: -12.0464,
-  longitude: -77.0428,
-};
-
-function mockFetch(json: unknown): void {
-  globalThis.fetch = mock(
-    async (): Promise<Response> => new Response(JSON.stringify(json), { status: 200 })
-  ) as unknown as typeof fetch;
-}
-
-function mockFetchStatus(status: number): void {
-  globalThis.fetch = mock(
-    async (): Promise<Response> => new Response("", { status })
-  ) as unknown as typeof fetch;
-}
+import { searchCities, sameCity } from "../src/api/geocoding";
+import { mockFetch, mockFetchStatus, restoreFetch, lima, madrid } from "./helpers";
 
 afterEach(() => {
-  globalThis.fetch = originalFetch;
+  restoreFetch();
 });
 
 describe("searchCities", () => {
@@ -67,6 +45,23 @@ describe("searchCities", () => {
   });
 });
 
+describe("sameCity", () => {
+  test("mismos name, lat, lon son iguales", () => {
+    const a = lima;
+    const b = lima;
+    expect(sameCity(a, b)).toBe(true);
+  });
+
+  test("distinto name no es igual", () => {
+    expect(sameCity(lima, madrid)).toBe(false);
+  });
+
+  test("mismo name pero distinto lat/lon no es igual", () => {
+    const limaClone = { ...lima, latitude: 12.0 };
+    expect(sameCity(lima, limaClone)).toBe(false);
+  });
+});
+
 describe("getWeather", () => {
   test("devuelve temperatura, condición y símbolo en celsius", async () => {
     mockFetch({ current: { temperature_2m: 21.4, weather_code: 2 } });
@@ -85,6 +80,11 @@ describe("getWeather", () => {
     const weather = await getWeather(lima, "fahrenheit");
     expect(weather.temperature).toBe(70.5);
     expect(weather.unit).toBe("°F");
+  });
+
+  test("lanza error cuando el status no es ok", async () => {
+    mockFetchStatus(500);
+    await expect(getWeather(lima)).rejects.toThrow();
   });
 });
 
@@ -114,6 +114,11 @@ describe("getForecast", () => {
     mockFetch({});
     const days = await getForecast(lima);
     expect(days).toEqual([]);
+  });
+
+  test("lanza error cuando el status no es ok", async () => {
+    mockFetchStatus(500);
+    await expect(getForecast(lima)).rejects.toThrow();
   });
 });
 

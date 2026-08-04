@@ -13,10 +13,15 @@
 bun install        # install dependencies
 bun run start      # run the app
 bun run dev        # run the app with --watch
-bun run build      # compile to a standalone `weather` binary
+bun run build      # compile to a standalone `weather` binary (runs check first)
 bun test           # run unit tests (Bun test runner)
+bun run test:coverage  # tests with coverage report
+bun run test:watch     # tests in watch mode
 bun run tsc        # typecheck (see below)
+bun run check      # tsc + test — must pass before build
 ```
+
+> **Gate**: `bun run build` executes `bun run check` first. If tsc or tests fail, the binary is NOT built.
 
 ## TypeScript
 
@@ -34,7 +39,8 @@ bun run tsc        # typecheck (see below)
 - `src/storage/` — local persistence (citiesStorage, settingsStorage, config)
 - `src/types/` — shared TypeScript types (City, Settings, Weather, MenuOption, AppState)
 - `src/utils/` — reusable helpers (colors, format, constants)
-- `tests/` — unit tests (`api.test.ts`, `storage.test.ts`)
+- `tests/` — unit tests (`api.test.ts`, `storage.test.ts`, `format.test.ts`, `actions.test.ts`, `input.test.ts`)
+  - `tests/helpers.ts` — shared test utilities (mockFetch, fakeRl, factories, temp dir setup)
 
 ## Storage
 
